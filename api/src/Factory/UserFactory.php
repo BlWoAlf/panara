@@ -10,8 +10,10 @@ use Symfony\Component\Uid\Uuid;
 
 class UserFactory
 {
-    public function __construct(private UserPasswordHasherInterface $passwordHasher)
-    {
+    public function __construct(
+        private UserPasswordHasherInterface $passwordHasher,
+        private RoleFactory $roleFactory,
+    ) {
     }
 
     public function makeUser(StoreUserInputDTO $storeUserInputDTO): User
@@ -41,7 +43,7 @@ class UserFactory
 
         $userOutputDTO->id = $user->getId();
         $userOutputDTO->name = $user->getName();
-        $userOutputDTO->userRoles = $user->getUserRoles();
+        $userOutputDTO->userRoles = $this->roleFactory->makeRoleOutputDTOCollection($user->getUserRoles());
 
         return $userOutputDTO;
     }
@@ -52,7 +54,7 @@ class UserFactory
 
         $userOutputDTO->id = $user->getId();
         $userOutputDTO->name = $user->getName();
-        $userOutputDTO->userRoles = $user->getUserRoles();
+        $userOutputDTO->userRoles = $this->roleFactory->makeRoleOutputDTOCollection($user->getUserRoles());
         $userOutputDTO->token = $authData['token'] ?? null;
         $userOutputDTO->refreshToken = $authData['refresh_token'] ?? null;
 
