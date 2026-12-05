@@ -3,6 +3,7 @@
 namespace App\Tests\Controller\Admin;
 
 use App\Tests\ApiWebTestCase;
+use App\Repository\OrderRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -90,11 +91,79 @@ final class OrderControllerTest extends ApiWebTestCase
 
         self::assertArrayHasKey('data', $response);
         self::assertCount(2, $response['data']);
-        self::assertArrayHasKey('address', $response['data'][0]);
+        self::assertArrayHasKey('workDatetime', $response['data'][0]);
         self::assertArrayHasKey('status', $response['data'][0]);
 
         self::assertSame(1, $response['meta']['page']);
         self::assertSame(2, $response['meta']['limit']);
+    }
+
+    public function testShowReturnsRequestedOrderWithWorksAndParts(): void
+    {
+        self::initializeDatabase();
+        $client = static::createClient();
+        $admin = $this->createAdminAuthHeader($client);
+        $order = $this->createOrder($client, $admin['token']);
+        $this->createOrder($client, $admin['token'], ['description' => 'Диагностика']);
+
+        $this->jsonRequest($client, 'GET', '/api/admin/orders/'.$order['id'], headers: [
+            'Authorization' => 'Bearer '.$admin['token'],
+        ]);
+
+        self::assertResponseStatusCodeSame(200);
+        $response = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($order['id'], $response['id']);
+        self::assertSame('Замена масла', $response['description']);
+        self::assertSame($order['workDatetime'], $response['workDatetime']);
+        self::assertSame($order['status'], $response['status']);
+        self::assertSame('Замена масла', $response['worksList'][0]['name']);
+        self::assertSame('OF-123', $response['partsList'][0]['number']);
+    }
+
+    public function testShowRequiresAuthentication(): void
+    {
+        self::initializeDatabase();
+        $client = static::createClient();
+        $client->request('GET', '/api/admin/orders/1');
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testShowIsForbiddenForNonAdmin(): void
+    {
+        self::initializeDatabase();
+        $client = static::createClient();
+        $user = $this->registerUser($client);
+        $this->jsonRequest($client, 'GET', '/api/admin/orders/1', headers: [
+            'Authorization' => 'Bearer '.$user['token'],
+        ]);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testShowReturnsNotFoundForMissingOrder(): void
+    {
+        self::initializeDatabase();
+        $client = static::createClient();
+        $admin = $this->createAdminAuthHeader($client);
+        $this->jsonRequest($client, 'GET', '/api/admin/orders/0', headers: [
+            'Authorization' => 'Bearer '.$admin['token'],
+        ]);
+        self::assertResponseStatusCodeSame(404);
+        self::assertJsonStringEqualsJsonString('{"message":"Заявка не найдена."}', $client->getResponse()->getContent());
+    }
+
+    public function testShowReturnsNotFoundForSoftDeletedOrder(): void
+    {
+        self::initializeDatabase();
+        $client = static::createClient();
+        $admin = $this->createAdminAuthHeader($client);
+        $order = $this->createOrder($client, $admin['token']);
+        $repository = self::getContainer()->get(OrderRepository::class);
+        $repository->delete($repository->find($order['id']));
+
+        $this->jsonRequest($client, 'GET', '/api/admin/orders/'.$order['id'], headers: [
+            'Authorization' => 'Bearer '.$admin['token'],
+        ]);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testStoreCreatesOrder(): void

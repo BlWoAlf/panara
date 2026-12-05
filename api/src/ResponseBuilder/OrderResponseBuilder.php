@@ -26,7 +26,7 @@ class OrderResponseBuilder
         $metaPaginationOutputDTO = $this->paginationFactory->makeMetaPaginationOutputDTO($meta);
         $orderOutputDTOCollection = $this->orderFactory->makeOrderOutputDTOCollection($orders, $metaPaginationOutputDTO);
 
-        $orderCollectionResource = $this->orderResource->orders($orderOutputDTOCollection, ['order:item', 'collection:paginate']);
+        $orderCollectionResource = $this->orderResource->orders($orderOutputDTOCollection, ['order:list', 'collection:paginate']);
 
         return new JsonResponse($orderCollectionResource, $status, $headers);
     }

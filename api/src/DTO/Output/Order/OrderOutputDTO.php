@@ -6,13 +6,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 class OrderOutputDTO
 {
-    #[Groups(groups: ['order:item'])]
+    #[Groups(groups: ['order:item', 'order:list'])]
     public ?int $id = null;
 
     #[Groups(groups: ['order:item'])]
     public ?string $address = null;
 
-    #[Groups(groups: ['order:item'])]
+    #[Groups(groups: ['order:item', 'order:list'])]
     public ?\DateTimeImmutable $workDatetime = null;
 
     #[Groups(groups: ['order:item'])]
@@ -30,10 +30,10 @@ class OrderOutputDTO
     #[Groups(groups: ['order:item'])]
     public ?array $partsList = null;
 
-    #[Groups(groups: ['order:item'])]
+    #[Groups(groups: ['order:item', 'order:list'])]
     public ?int $vehicleId = null;
 
-    #[Groups(groups: ['order:item'])]
+    #[Groups(groups: ['order:item', 'order:list'])]
     public ?int $status = null;
 
     #[Groups(groups: ['order:item'])]

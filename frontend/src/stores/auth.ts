@@ -1,10 +1,16 @@
 import { defineStore } from 'pinia'
 import apiClient, { setAuthToken } from '@/api/client'
 
+export interface Role {
+  id: number
+  name: string
+  code: string
+}
+
 export interface AuthUser {
   id: number
   name: string
-  userRoles: unknown[]
+  userRoles: Role[]
 }
 
 interface TokenResponse {
@@ -26,6 +32,8 @@ export const useAuthStore = defineStore('auth', {
 
   getters: {
     isAuthenticated: (state) => state.accessToken !== null,
+
+    hasRole: (state) => (code: string) => state.user?.userRoles.some((role) => role.code === code) ?? false,
   },
 
   actions: {
