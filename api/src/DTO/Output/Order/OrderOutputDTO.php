@@ -2,6 +2,7 @@
 
 namespace App\DTO\Output\Order;
 
+use App\DTO\Output\User\UserOutputDTO;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 class OrderOutputDTO
@@ -37,7 +38,7 @@ class OrderOutputDTO
     public ?int $status = null;
 
     #[Groups(groups: ['order:item'])]
-    public ?int $masterId = null;
+    public ?UserOutputDTO $master = null;
 
     #[Groups(groups: ['order:item'])]
     public ?int $clientId = null;

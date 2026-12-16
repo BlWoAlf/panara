@@ -103,7 +103,10 @@ final class OrderControllerTest extends ApiWebTestCase
         self::initializeDatabase();
         $client = static::createClient();
         $admin = $this->createAdminAuthHeader($client);
-        $order = $this->createOrder($client, $admin['token']);
+        $master = $this->registerUser($client);
+        $expectedMaster = ['id' => $master['response']['id'], 'name' => $master['name']];
+        $order = $this->createOrder($client, $admin['token'], ['master' => $expectedMaster['id']]);
+        self::assertSame($expectedMaster, $order['master']);
         $this->createOrder($client, $admin['token'], ['description' => 'Диагностика']);
 
         $this->jsonRequest($client, 'GET', '/api/admin/orders/'.$order['id'], headers: [
@@ -113,6 +116,8 @@ final class OrderControllerTest extends ApiWebTestCase
         self::assertResponseStatusCodeSame(200);
         $response = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertSame($order['id'], $response['id']);
+        self::assertArrayNotHasKey('masterId', $response);
+        self::assertSame($expectedMaster, $response['master']);
         self::assertSame('Замена масла', $response['description']);
         self::assertSame($order['workDatetime'], $response['workDatetime']);
         self::assertSame($order['status'], $response['status']);
@@ -188,7 +193,9 @@ final class OrderControllerTest extends ApiWebTestCase
         self::assertSame('OF-123', $order['partsList'][0]['number']);
         self::assertSame(1, $order['partsList'][0]['count']);
         self::assertNull($order['vehicleId']);
-        self::assertNull($order['masterId']);
+        self::assertArrayNotHasKey('masterId', $order);
+        self::assertArrayHasKey('master', $order);
+        self::assertNull($order['master']);
         self::assertNull($order['clientId']);
     }
 

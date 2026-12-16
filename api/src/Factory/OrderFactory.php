@@ -18,8 +18,9 @@ class OrderFactory
     public function __construct(
         private EntityManagerInterface $entityManager,
         private WorksListFactory $worksListFactory,
-        private PartsListFactory $partsListFactory)
-    {
+        private PartsListFactory $partsListFactory,
+        private UserFactory $userFactory,
+    ) {
     }
 
     public function makeOrder(StoreOrderInputDTO $storeOrderInputDTO): Order
@@ -58,19 +59,27 @@ class OrderFactory
         return $storeOrderInputDTO;
     }
 
-    public function makeOrderOutputDTO(Order $order): OrderOutputDTO
+    public function makeOrderListOutputDTO(Order $order): OrderOutputDTO
     {
         $orderOutputDTO = new OrderOutputDTO();
 
         $orderOutputDTO->id = $order->getId();
-        $orderOutputDTO->address = $order->getAddress();
         $orderOutputDTO->workDatetime = $order->getWorkDatetime();
+        $orderOutputDTO->vehicleId = $order->getVehicle()?->getId();
+        $orderOutputDTO->status = $order->getStatus();
+
+        return $orderOutputDTO;
+    }
+
+    public function makeOrderOutputDTO(Order $order): OrderOutputDTO
+    {
+        $orderOutputDTO = $this->makeOrderListOutputDTO($order);
+
+        $orderOutputDTO->address = $order->getAddress();
         $orderOutputDTO->description = $order->getDescription();
         $orderOutputDTO->worksList = $this->worksListFactory->makeWorksListOutputDTOCollection($order->getWorksList());
         $orderOutputDTO->partsList = $this->partsListFactory->makePartsListOutputDTOCollection($order->getPartsList());
-        $orderOutputDTO->vehicleId = $order->getVehicle()?->getId();
-        $orderOutputDTO->status = $order->getStatus();
-        $orderOutputDTO->masterId = $order->getMaster()?->getId();
+        $orderOutputDTO->master = $order->getMaster() ? $this->userFactory->makeUserOutputDTO($order->getMaster()) : null;
         $orderOutputDTO->clientId = $order->getClient()?->getId();
         $orderOutputDTO->payment = $order->getPayment();
         $orderOutputDTO->createdAt = $order->getCreatedAt();
@@ -83,7 +92,7 @@ class OrderFactory
     {
         $orderCollectionOutputDTO = new OrderCollectionOutputDTO();
 
-        $orderCollectionOutputDTO->data = array_map(fn($order) => $this->makeOrderOutputDTO($order), $orders);
+        $orderCollectionOutputDTO->data = array_map(fn($order) => $this->makeOrderListOutputDTO($order), $orders);
         $orderCollectionOutputDTO->meta = $meta;
 
         return $orderCollectionOutputDTO;

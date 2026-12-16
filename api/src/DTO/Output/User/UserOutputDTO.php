@@ -7,10 +7,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 class UserOutputDTO
 {
-    #[Groups(groups: ['user:item', 'user:register'])]
+    #[Groups(groups: ['user:item', 'user:register', 'order:item'])]
     public ?int $id = null;
 
-    #[Groups(groups: ['user:item', 'user:register'])]
+    #[Groups(groups: ['user:item', 'user:register', 'order:item'])]
     public ?string $name = null;
 
     /**
