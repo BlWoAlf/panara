@@ -2,8 +2,10 @@
 
 namespace App\Tests\Controller\Admin;
 
+use App\Entity\Vehicle;
 use App\Tests\ApiWebTestCase;
 use App\Repository\OrderRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -96,6 +98,35 @@ final class OrderControllerTest extends ApiWebTestCase
 
         self::assertSame(1, $response['meta']['page']);
         self::assertSame(2, $response['meta']['limit']);
+    }
+
+    public function testVehicleIsReturnedOnCreateShowAndIndex(): void
+    {
+        self::initializeDatabase();
+        $client = static::createClient();
+        $admin = $this->createAdminAuthHeader($client);
+        $headers = ['Authorization' => 'Bearer '.$admin['token']];
+        $vehicle = (new Vehicle())->setName('Toyota Corolla')->setIdentifierCode('A123BC');
+        $manager = self::getContainer()->get(EntityManagerInterface::class);
+        $manager->persist($vehicle);
+        $manager->flush();
+
+        $expected = ['id' => $vehicle->getId(), 'name' => 'Toyota Corolla', 'identifierCode' => 'A123BC'];
+        $order = $this->createOrder($client, $admin['token'], ['vehicle' => $vehicle->getId()]);
+        self::assertSame($expected, $order['vehicle']);
+        self::assertArrayNotHasKey('vehicleId', $order);
+
+        $this->jsonRequest($client, 'GET', '/api/admin/orders/'.$order['id'], headers: $headers);
+        self::assertResponseIsSuccessful();
+        $details = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($expected, $details['vehicle']);
+
+        $this->jsonRequest($client, 'GET', '/api/admin/orders?page=1&limit=1', headers: $headers);
+        self::assertResponseIsSuccessful();
+        $page = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($order['id'], $page['data'][0]['id']);
+        self::assertSame($expected, $page['data'][0]['vehicle']);
+        self::assertArrayNotHasKey('vehicleId', $page['data'][0]);
     }
 
     public function testShowReturnsRequestedOrderWithWorksAndParts(): void
@@ -192,7 +223,8 @@ final class OrderControllerTest extends ApiWebTestCase
         self::assertSame('Масляный фильтр', $order['partsList'][0]['name']);
         self::assertSame('OF-123', $order['partsList'][0]['number']);
         self::assertSame(1, $order['partsList'][0]['count']);
-        self::assertNull($order['vehicleId']);
+        self::assertArrayHasKey('vehicle', $order);
+        self::assertNull($order['vehicle']);
         self::assertArrayNotHasKey('masterId', $order);
         self::assertArrayHasKey('master', $order);
         self::assertNull($order['master']);

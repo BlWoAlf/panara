@@ -4,7 +4,7 @@ import apiClient from '@/api/client'
 
 interface OrderRow {
   id: number
-  vehicleId: number | null
+  vehicle: { id: number; name: string; identifierCode: string } | null
   status: number
   workDatetime: string
 }

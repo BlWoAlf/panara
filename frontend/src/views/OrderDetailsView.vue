@@ -40,7 +40,7 @@ watch([() => props.orderId, retry], async ([id], _, onCleanup) => {
       <template v-else-if="order">
         <section class="space-y-5 rounded-xl border border-neutral-200 bg-white p-6">
           <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-            <div><dt class="text-neutral-500">Авто</dt><dd>{{ order.vehicleId === null ? 'Не указано' : 'Авто №' + order.vehicleId }}</dd></div>
+            <div><dt class="text-neutral-500">Авто</dt><dd>{{ order.vehicle ? order.vehicle.name + ' · ' + order.vehicle.identifierCode : 'Не указано' }}</dd></div>
             <div><dt class="text-neutral-500">Статус</dt><dd>{{ order.status }}</dd></div>
             <div><dt class="text-neutral-500">Дата работ</dt><dd><time :datetime="order.workDatetime">{{ dateFormat.format(new Date(order.workDatetime)) }}</time></dd></div>
             <div><dt class="text-neutral-500">Оплата</dt><dd>{{ order.payment?.toLocaleString('ru-RU') ?? 'Не указана' }}</dd></div>

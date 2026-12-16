@@ -20,6 +20,7 @@ class OrderFactory
         private WorksListFactory $worksListFactory,
         private PartsListFactory $partsListFactory,
         private UserFactory $userFactory,
+        private VehicleFactory $vehicleFactory,
     ) {
     }
 
@@ -65,7 +66,7 @@ class OrderFactory
 
         $orderOutputDTO->id = $order->getId();
         $orderOutputDTO->workDatetime = $order->getWorkDatetime();
-        $orderOutputDTO->vehicleId = $order->getVehicle()?->getId();
+        $orderOutputDTO->vehicle = $order->getVehicle() ? $this->vehicleFactory->makeVehicleOutputDTO($order->getVehicle()) : null;
         $orderOutputDTO->status = $order->getStatus();
 
         return $orderOutputDTO;

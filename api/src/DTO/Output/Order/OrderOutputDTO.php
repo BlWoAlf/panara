@@ -3,6 +3,7 @@
 namespace App\DTO\Output\Order;
 
 use App\DTO\Output\User\UserOutputDTO;
+use App\DTO\Output\Vehicle\VehicleOutputDTO;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 class OrderOutputDTO
@@ -32,7 +33,7 @@ class OrderOutputDTO
     public ?array $partsList = null;
 
     #[Groups(groups: ['order:item', 'order:list'])]
-    public ?int $vehicleId = null;
+    public ?VehicleOutputDTO $vehicle = null;
 
     #[Groups(groups: ['order:item', 'order:list'])]
     public ?int $status = null;

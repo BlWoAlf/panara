@@ -48,7 +48,7 @@ onUnmounted(() => orders.reset())
                   <RouterLink :to="{ name: 'admin-order', params: { orderId: order.id } }"
                     :aria-label="'Открыть заявку №' + order.id"
                     class="after:absolute after:inset-0 hover:underline focus-visible:underline">
-                    {{ order.vehicleId === null ? 'Не указано' : 'Авто №' + order.vehicleId }}
+                    {{ order.vehicle ? order.vehicle.name + ' · ' + order.vehicle.identifierCode : 'Не указано' }}
                   </RouterLink>
                 </td>
                 <td class="px-4 py-3">{{ order.status }}</td>
