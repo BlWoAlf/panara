@@ -21,7 +21,4 @@ class UserOutputDTO
 
     #[Groups(groups: ['user:register'])]
     public ?string $token = null;
-
-    #[Groups(groups: ['user:register'])]
-    public ?string $refreshToken = null;
 }

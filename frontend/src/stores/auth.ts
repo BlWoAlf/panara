@@ -14,19 +14,14 @@ export interface AuthUser {
 }
 
 interface TokenResponse {
-  token?: string
-  refreshToken?: string
-  refresh_token?: string
+  token: string
 }
 
-function extractRefreshToken(data: TokenResponse): string | null {
-  return data.refreshToken ?? data.refresh_token ?? null
-}
+let pendingRefresh: Promise<string | null> | null = null
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     accessToken: null as string | null,
-    refreshToken: null as string | null,
     user: null as AuthUser | null,
   }),
 
@@ -37,17 +32,16 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    setTokens(accessToken: string | null, refreshToken: string | null) {
+    setToken(accessToken: string | null) {
       this.accessToken = accessToken
-      this.refreshToken = refreshToken
       setAuthToken(accessToken)
+      if (!accessToken) this.user = null
     },
 
     async login(name: string, password: string) {
       const { data } = await apiClient.post<TokenResponse>('/api/auth/login', { name, password })
 
-      this.setTokens(data.token ?? null, extractRefreshToken(data))
-      await this.fetchMe()
+      await this.startSession(data.token)
     },
 
     async register(name: string, password: string) {
@@ -56,39 +50,44 @@ export const useAuthStore = defineStore('auth', {
         password,
       })
 
-      this.setTokens(data.token ?? null, extractRefreshToken(data))
+      this.setToken(data.token)
       this.user = { id: data.id, name: data.name, userRoles: data.userRoles }
     },
 
-    async fetchMe() {
-      const { data } = await apiClient.get<AuthUser>('/api/auth/me')
-      this.user = data
-    },
-
-    async refresh(): Promise<string | null> {
-      if (!this.refreshToken) {
-        return null
-      }
-
+    async startSession(token: string) {
       try {
-        const { data } = await apiClient.post<TokenResponse>('/api/auth/refresh', {
-          refresh_token: this.refreshToken,
-        })
-
-        const newAccessToken = data.token ?? null
-        this.setTokens(newAccessToken, extractRefreshToken(data) ?? this.refreshToken)
-
-        return newAccessToken
-      } catch {
-        this.logout()
-
-        return null
+        this.setToken(token)
+        const { data } = await apiClient.get<AuthUser>('/api/auth/me')
+        this.user = data
+      } catch (error) {
+        this.setToken(null)
+        throw error
       }
     },
 
-    logout() {
-      this.setTokens(null, null)
-      this.user = null
+    refresh(): Promise<string | null> {
+      pendingRefresh ??= apiClient.post<TokenResponse>('/api/auth/refresh', {})
+        .then(async ({ data }) => {
+          await this.startSession(data.token)
+          return data.token
+        })
+        .catch(() => {
+          this.setToken(null)
+          return null
+        })
+        .finally(() => {
+          pendingRefresh = null
+        })
+      return pendingRefresh
+    },
+
+    async logout() {
+      await pendingRefresh
+      // The bundle returns 400 if the cookie has already expired.
+      await apiClient.post('/api/auth/logout', {}, {
+        validateStatus: status => status === 200 || status === 400,
+      })
+      this.setToken(null)
     },
   },
 })

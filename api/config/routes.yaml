@@ -17,3 +17,7 @@ auth_login:
 refresh_token:
     path: /api/auth/refresh
     methods: [POST]
+
+auth_logout:
+    path: /api/auth/logout
+    methods: [POST]

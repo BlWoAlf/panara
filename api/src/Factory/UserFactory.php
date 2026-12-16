@@ -56,7 +56,6 @@ class UserFactory
         $userOutputDTO->name = $user->getName();
         $userOutputDTO->userRoles = $this->roleFactory->makeRoleOutputDTOCollection($user->getUserRoles());
         $userOutputDTO->token = $authData['token'] ?? null;
-        $userOutputDTO->refreshToken = $authData['refresh_token'] ?? null;
 
         return $userOutputDTO;
     }

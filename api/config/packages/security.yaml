@@ -32,11 +32,14 @@ security:
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
 
         refresh:
-            pattern: ^/api/auth/refresh
+            pattern: ^/api/auth/(refresh|logout)$
             stateless: true
             provider: app_user_provider
             refresh_jwt:
                 check_path: /api/auth/refresh
+                invalidate_token_on_logout: true
+            logout:
+                path: auth_logout
 
         api:
             pattern: ^/api
@@ -50,7 +53,7 @@ security:
     access_control:
         - { path: ^/api/auth/login,    roles: PUBLIC_ACCESS }
         - { path: ^/api/auth/register, roles: PUBLIC_ACCESS }
-        - { path: ^/api/auth/refresh,  roles: PUBLIC_ACCESS }
+        - { path: ^/api/auth/(refresh|logout)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/admin,         roles: ROLE_ADMIN }
         - { path: ^/api,               roles: IS_AUTHENTICATED_FULLY }
         # - { path: ^/profile, roles: ROLE_USER }

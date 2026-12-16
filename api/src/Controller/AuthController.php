@@ -34,7 +34,12 @@ final class AuthController extends AbstractController
         $authResponse = $this->security->login($user, 'json_login', 'login');
         $authData = json_decode($authResponse->getContent(), true);
 
-        return $this->userResponseBuilder->registerUserResponse($user, $authData);
+        $response = $this->userResponseBuilder->registerUserResponse($user, $authData);
+        foreach ($authResponse->headers->getCookies() as $cookie) {
+            $response->headers->setCookie($cookie);
+        }
+
+        return $response;
     }
 
     #[Route('api/auth/me', name: 'auth_me', methods: ['GET'])]

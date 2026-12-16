@@ -32,6 +32,12 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      path: '/forbidden',
+      name: 'forbidden',
+      component: () => import('@/views/ForbiddenView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/admin/orders/:orderId(\\d+)',
       name: 'admin-order',
       component: () => import('@/views/OrderDetailsView.vue'),
@@ -59,7 +65,7 @@ router.beforeEach((to) => {
   }
 
   if (to.meta.roles && !to.meta.roles.some((role) => auth.hasRole(role))) {
-    return { path: '/login' }
+    return { name: 'forbidden' }
   }
 
   return true

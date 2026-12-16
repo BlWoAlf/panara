@@ -10,8 +10,19 @@ const pinia = createPinia()
 const app = createApp(App)
 
 app.use(pinia)
-app.use(router)
 
-setRefreshHandler(() => useAuthStore().refresh())
+const auth = useAuthStore(pinia)
+setRefreshHandler(async () => {
+  const token = await auth.refresh()
+  if (!token) await router.replace('/login')
+  return token
+})
 
-app.mount('#app')
+async function bootstrap() {
+  await auth.refresh()
+  app.use(router)
+  await router.isReady()
+  app.mount('#app')
+}
+
+void bootstrap()

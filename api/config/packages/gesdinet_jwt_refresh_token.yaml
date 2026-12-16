@@ -1,2 +1,22 @@
 gesdinet_jwt_refresh_token:
-  refresh_token_class: App\Entity\RefreshToken # This is the class name of the refresh token, you will need to adjust this to match the class your application will use
+    refresh_token_class: App\Entity\RefreshToken
+    ttl: 2592000
+    ttl_update: false
+    single_use: true
+    cookie:
+        enabled: true
+        http_only: true
+        secure: true
+        same_site: lax
+        path: /api/auth
+        remove_token_from_body: true
+
+when@dev:
+    gesdinet_jwt_refresh_token:
+        cookie:
+            secure: false
+
+when@test:
+    gesdinet_jwt_refresh_token:
+        cookie:
+            secure: false

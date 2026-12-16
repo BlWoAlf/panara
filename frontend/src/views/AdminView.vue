@@ -3,6 +3,7 @@ import { onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import { useOrdersStore } from '@/stores/orders'
+import LogoutButton from '@/components/LogoutButton.vue'
 
 const auth = useAuthStore()
 const orders = useOrdersStore()
@@ -18,7 +19,10 @@ onUnmounted(() => orders.reset())
     <section class="mx-auto max-w-5xl">
       <header class="mb-6 flex flex-wrap items-baseline justify-between gap-3">
         <h1 class="text-2xl font-semibold">Очередь заявок</h1>
-        <span class="text-sm text-neutral-600">{{ auth.user?.name }}</span>
+        <div class="flex items-center gap-4 text-sm text-neutral-600">
+          <span>{{ auth.user?.name }}</span>
+          <LogoutButton />
+        </div>
       </header>
       <div class="overflow-hidden rounded-xl border border-neutral-200 bg-white">
         <table class="w-full text-left text-sm" aria-label="Очередь заявок" :aria-busy="loading">

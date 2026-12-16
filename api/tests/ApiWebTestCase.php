@@ -61,7 +61,6 @@ abstract class ApiWebTestCase extends WebTestCase
      *     password: string,
      *     response: array<string, mixed>,
      *     token: string,
-     *     refreshToken: string
      * }
      */
     protected function registerUser(
@@ -83,14 +82,14 @@ abstract class ApiWebTestCase extends WebTestCase
         $response = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertArrayHasKey('token', $response);
-        self::assertArrayHasKey('refreshToken', $response);
+        self::assertArrayNotHasKey('refreshToken', $response);
+        self::assertArrayNotHasKey('refresh_token', $response);
 
         return [
             'name' => $name,
             'password' => $password,
             'response' => $response,
             'token' => $response['token'],
-            'refreshToken' => $response['refreshToken'],
         ];
     }
 

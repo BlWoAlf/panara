@@ -19,5 +19,6 @@ services:
     App\:
         resource: '../src/'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    # Accept refresh tokens only from the HttpOnly cookie.
+    gesdinet_jwt_refresh_token.request.extractor.chain:
+        alias: gesdinet_jwt_refresh_token.request.extractor.request_cookie
