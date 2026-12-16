@@ -30,37 +30,30 @@ export const useOrdersStore = defineStore('orders', () => {
   const hasNext = ref(false)
   const first = computed(() => (page.value - 1) * pageSize)
   let activeRequest: AbortController | undefined
+  let requestedPage = 1
 
-  async function loadPage(current = page.value): Promise<void> {
+  async function loadPage(current = requestedPage): Promise<void> {
     activeRequest?.abort()
     const request = new AbortController()
     activeRequest = request
-    page.value = current
+    requestedPage = current
     loading.value = true
     failed.value = false
     hasNext.value = false
 
-    async function fetchRows(pageNumber: number, limit: number) {
+    try {
       const { data } = await apiClient.get<OrderPage>('/api/admin/orders', {
-        params: { page: pageNumber, limit },
+        params: { page: current, limit: pageSize },
         signal: request.signal,
       })
-      return data.data
-    }
-
-    try {
-      const items = await fetchRows(current, pageSize)
       if (request.signal.aborted) return
-      if (!items.length && current > 1) {
-        await loadPage(current - 1)
+      if (!data.data.length && current === page.value + 1 && rows.value.length) {
+        requestedPage = page.value
         return
       }
-      rows.value = items
-      if (items.length === pageSize) {
-        // API возвращает только page и limit. Запрашиваем первую строку следующей страницы.
-        const next = await fetchRows(current * pageSize + 1, 1)
-        if (!request.signal.aborted) hasNext.value = next.length > 0
-      }
+      page.value = current
+      rows.value = data.data
+      hasNext.value = rows.value.length === pageSize
     } catch {
       if (!request.signal.aborted) failed.value = true
     } finally {
@@ -80,6 +73,7 @@ export const useOrdersStore = defineStore('orders', () => {
     activeRequest?.abort()
     activeRequest = undefined
     page.value = 1
+    requestedPage = 1
     rows.value = []
     loading.value = false
     failed.value = false
